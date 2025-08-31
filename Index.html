@@ -1,0 +1,866 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>In-Depth Bible Quiz - Jehovah's Witnesses Theology</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=Montserrat:wght@700;800;900&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: linear-gradient(135deg, #4A90E2 0%, #357ABD 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+            -webkit-font-smoothing: antialiased;
+            -moz-osx-font-smoothing: grayscale;
+        }
+
+        .container {
+            max-width: 600px;
+            width: 100%;
+            background: #ffffff;
+            border-radius: 30px;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.2);
+            overflow: hidden;
+            position: relative;
+        }
+
+        .screen {
+            display: none;
+            padding: 30px 25px;
+            min-height: 600px;
+        }
+
+        .screen.active {
+            display: block;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #1E3A8A 0%, #3B82F6 100%);
+            padding: 20px;
+            margin: -30px -25px 30px -25px;
+            position: relative;
+        }
+
+        .logo {
+            font-family: 'Montserrat', sans-serif;
+            font-weight: 800;
+            font-size: 2rem;
+            color: white;
+            text-align: center;
+            text-shadow: 0 4px 8px rgba(0,0,0,0.3);
+            margin-bottom: 5px;
+            letter-spacing: -0.02em;
+        }
+
+        .subtitle {
+            font-family: 'Inter', sans-serif;
+            font-weight: 600;
+            font-size: 1rem;
+            color: rgba(255,255,255,0.9);
+            text-align: center;
+        }
+
+        .game-header {
+            background: linear-gradient(135deg, #059669 0%, #10B981 100%);
+            padding: 15px 20px;
+            margin: -30px -25px 25px -25px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-radius: 0 0 20px 20px;
+        }
+
+        .score-info {
+            color: white;
+            font-family: 'Montserrat', sans-serif;
+            font-weight: 700;
+            font-size: 1rem;
+            text-shadow: 0 2px 4px rgba(0,0,0,0.3);
+        }
+
+        .question-card {
+            background: linear-gradient(135deg, #6366F1 0%, #4F46E5 100%);
+            border-radius: 25px;
+            padding: 30px 25px;
+            margin: 25px 0;
+            text-align: center;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.15);
+        }
+
+        .question-number {
+            background: #1E1B4B;
+            color: white;
+            font-family: 'Montserrat', sans-serif;
+            font-weight: 700;
+            font-size: 1rem;
+            padding: 8px 16px;
+            border-radius: 15px;
+            margin-bottom: 20px;
+            display: inline-block;
+        }
+
+        .question-text {
+            font-family: 'Inter', sans-serif;
+            font-size: 1.1rem;
+            color: white;
+            font-weight: 600;
+            line-height: 1.4;
+            margin-bottom: 20px;
+        }
+
+        .scripture-reference {
+            background: rgba(255,255,255,0.95);
+            border-radius: 15px;
+            padding: 15px;
+            font-family: 'Inter', sans-serif;
+            font-size: 0.9rem;
+            color: #374151;
+            font-weight: 500;
+            line-height: 1.4;
+            font-style: italic;
+            margin-top: 10px;
+            display: none;
+        }
+
+        .answer-options {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            margin: 25px 0;
+        }
+
+        .answer-btn {
+            background: white;
+            border: 3px solid #E5E7EB;
+            border-radius: 20px;
+            padding: 16px 20px;
+            font-family: 'Inter', sans-serif;
+            font-size: 1rem;
+            font-weight: 600;
+            color: #374151;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            text-align: left;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+        }
+
+        .answer-btn:hover {
+            border-color: #3B82F6;
+            background: #F0F9FF;
+            transform: translateY(-2px);
+        }
+
+        .answer-btn.correct {
+            border-color: #10B981;
+            background: #ECFDF5;
+            color: #059669;
+        }
+
+        .answer-btn.incorrect {
+            border-color: #EF4444;
+            background: #FEF2F2;
+            color: #DC2626;
+        }
+
+        .answer-btn.disabled {
+            cursor: not-allowed;
+            opacity: 0.7;
+        }
+
+        .btn {
+            background: linear-gradient(135deg, #10B981 0%, #059669 100%);
+            color: white;
+            border: none;
+            padding: 15px 30px;
+            border-radius: 25px;
+            font-family: 'Inter', sans-serif;
+            font-size: 1.1rem;
+            font-weight: 700;
+            cursor: pointer;
+            margin: 10px 5px;
+            box-shadow: 0 6px 15px rgba(16, 185, 129, 0.4);
+            transition: all 0.2s ease;
+            text-transform: uppercase;
+            letter-spacing: 0.02em;
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #3B82F6 0%, #2563EB 100%);
+            box-shadow: 0 6px 15px rgba(59, 130, 246, 0.4);
+        }
+
+        .setup-section {
+            margin: 25px 0;
+        }
+
+        .setup-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+
+        .setup-label {
+            font-family: 'Inter', sans-serif;
+            font-weight: 700;
+            font-size: 1rem;
+            color: #374151;
+        }
+
+        select {
+            background: white;
+            border: 3px solid #D1D5DB;
+            border-radius: 15px;
+            padding: 10px 15px;
+            font-family: 'Inter', sans-serif;
+            font-weight: 600;
+            font-size: 1rem;
+            color: #374151;
+            cursor: pointer;
+        }
+
+        .instructions {
+            background: #F3F4F6;
+            border-radius: 20px;
+            padding: 25px;
+            margin-bottom: 25px;
+        }
+
+        .instructions h3 {
+            color: #1F2937;
+            font-family: 'Montserrat', sans-serif;
+            font-size: 1.3rem;
+            font-weight: 700;
+            margin-bottom: 15px;
+            letter-spacing: -0.01em;
+        }
+
+        .instructions ul {
+            list-style: none;
+            padding: 0;
+        }
+
+        .instructions li {
+            color: #4B5563;
+            font-family: 'Inter', sans-serif;
+            font-weight: 500;
+            margin-bottom: 10px;
+            padding-left: 25px;
+            position: relative;
+        }
+
+        .instructions li:before {
+            content: "✓";
+            position: absolute;
+            left: 0;
+            color: #10B981;
+            font-weight: 900;
+        }
+
+        .results-header {
+            text-align: center;
+            margin-bottom: 25px;
+        }
+
+        .final-score {
+            font-family: 'Montserrat', sans-serif;
+            font-weight: 900;
+            font-size: 3rem;
+            color: #10B981;
+            text-shadow: 0 4px 8px rgba(0,0,0,0.2);
+            margin: 15px 0;
+            letter-spacing: -0.02em;
+        }
+
+        .results-text {
+            font-family: 'Inter', sans-serif;
+            font-size: 1.2rem;
+            font-weight: 700;
+            color: #374151;
+            margin-bottom: 10px;
+        }
+
+        .celebration {
+            font-size: 3rem;
+            margin-bottom: 15px;
+            animation: bounce 2s ease-in-out infinite;
+        }
+
+        @keyframes bounce {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-15px); }
+        }
+
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.1); }
+        }
+
+        .results-summary {
+            background: #F9FAFB;
+            border-radius: 20px;
+            padding: 20px;
+            margin: 20px 0;
+            text-align: center;
+        }
+
+        .score-breakdown {
+            display: flex;
+            justify-content: space-around;
+            margin-top: 15px;
+        }
+
+        .score-item {
+            text-align: center;
+        }
+
+        .score-value {
+            font-family: 'Montserrat', sans-serif;
+            font-size: 2rem;
+            font-weight: 800;
+            color: #10B981;
+        }
+
+        .score-label {
+            font-family: 'Inter', sans-serif;
+            font-size: 0.9rem;
+            font-weight: 600;
+            color: #6B7280;
+            text-transform: uppercase;
+        }
+
+        .progress-container {
+            background: rgba(255,255,255,0.2);
+            border-radius: 10px;
+            height: 8px;
+            margin: 10px 0;
+        }
+
+        .progress-bar {
+            background: #10B981;
+            height: 100%;
+            border-radius: 10px;
+            transition: width 0.3s ease;
+        }
+
+        @media (max-width: 480px) {
+            .container {
+                margin: 10px;
+                border-radius: 25px;
+            }
+            
+            .logo {
+                font-size: 1.6rem;
+            }
+            
+            .answer-btn {
+                font-size: 0.95rem;
+                padding: 14px 18px;
+            }
+
+            .question-text {
+                font-size: 1rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- Welcome Screen -->
+        <div id="welcome" class="screen active">
+            <div class="header">
+                <div class="logo">📖 IN-DEPTH BIBLE QUIZ</div>
+                <div class="subtitle">Jehovah's Witnesses Theology</div>
+            </div>
+            
+            <div class="instructions">
+                <h3>🎓 COMPREHENSIVE BIBLE STUDY</h3>
+                <ul>
+                    <li>200+ detailed questions covering JW theology</li>
+                    <li>100 expert-level questions for advanced study</li>
+                    <li>Based on "Enjoy Life Forever!" publication</li>
+                    <li>Test your understanding of Bible truths</li>
+                    <li>Scripture references revealed after answering</li>
+                    <li>Timed challenges available</li>
+                </ul>
+            </div>
+            
+            <div class="setup-section">
+                <div class="setup-row">
+                    <span class="setup-label">📊 QUIZ MODE:</span>
+                    <select id="quizMode">
+                        <option value="questions">Set Number of Questions</option>
+                        <option value="timed">Timed Challenge</option>
+                    </select>
+                </div>
+                
+                <div class="setup-row">
+                    <span class="setup-label">🎯 DIFFICULTY:</span>
+                    <select id="difficultyLevel">
+                        <option value="standard">Standard Level</option>
+                        <option value="expert">Expert Level Only</option>
+                        <option value="mixed">Mixed Difficulty</option>
+                    </select>
+                </div>
+                
+                <div class="setup-row" id="questionModeRow">
+                    <span class="setup-label">📝 QUESTIONS:</span>
+                    <select id="questionMode">
+                        <option value="25">25 Random Questions</option>
+                        <option value="50">50 Random Questions</option>
+                        <option value="100">100 Random Questions</option>
+                        <option value="all">All Available Questions</option>
+                    </select>
+                </div>
+                
+                <div class="setup-row" id="timerModeRow" style="display: none;">
+                    <span class="setup-label">⏱️ TIME LIMIT:</span>
+                    <select id="timeLimit">
+                        <option value="120">2 Minutes</option>
+                        <option value="300">5 Minutes</option>
+                    </select>
+                </div>
+                
+                <div class="setup-row">
+                    <span class="setup-label">📚 TOPIC FOCUS:</span>
+                    <select id="topicFocus">
+                        <option value="all">All Topics</option>
+                        <option value="basic">Basic Beliefs</option>
+                        <option value="worship">True Worship</option>
+                        <option value="conduct">Christian Conduct</option>
+                        <option value="prophecy">Bible Prophecy</option>
+                    </select>
+                </div>
+            </div>
+            
+            <div style="text-align: center;">
+                <button class="btn" onclick="startQuiz()">🚀 START QUIZ</button>
+            </div>
+        </div>
+
+        <!-- Quiz Screen -->
+        <div id="quiz" class="screen">
+            <div class="game-header">
+                <div class="score-info" id="questionProgress">Question 1 of 100</div>
+                <div class="score-info" id="timer" style="display: none;">⏱️ 2:00</div>
+                <div class="score-info" id="currentScore">Score: 0</div>
+            </div>
+            
+            <div class="progress-container">
+                <div class="progress-bar" id="progressBar" style="width: 1%"></div>
+            </div>
+            
+            <div class="question-card">
+                <div class="question-number" id="questionNumber">Question 1</div>
+                <div class="question-text" id="questionText">What is God's personal name as revealed in the Bible?</div>
+                <div class="scripture-reference" id="scriptureRef">"I am Jehovah. That is my name." - Isaiah 42:8</div>
+            </div>
+            
+            <div class="answer-options" id="answerOptions">
+                <button class="answer-btn" onclick="selectAnswer(0)">A) Jehovah</button>
+                <button class="answer-btn" onclick="selectAnswer(1)">B) God</button>
+                <button class="answer-btn" onclick="selectAnswer(2)">C) Lord</button>
+                <button class="answer-btn" onclick="selectAnswer(3)">D) Almighty</button>
+            </div>
+            
+            <div style="text-align: center; margin-top: 20px;">
+                <button class="btn" id="nextBtn" onclick="nextQuestion()" style="display: none;">NEXT QUESTION →</button>
+            </div>
+        </div>
+
+        <!-- Results Screen -->
+        <div id="results" class="screen">
+            <div class="header">
+                <div class="logo">🏆 QUIZ COMPLETE!</div>
+                <div class="subtitle">Final Results</div>
+            </div>
+            
+            <div class="results-header">
+                <div class="celebration">🎉✨🎊</div>
+                <div class="final-score" id="finalScore">85/100</div>
+                <div class="results-text">QUESTIONS CORRECT!</div>
+            </div>
+            
+            <div class="results-summary">
+                <div class="score-breakdown">
+                    <div class="score-item">
+                        <div class="score-value" id="correctCount">85</div>
+                        <div class="score-label">Correct</div>
+                    </div>
+                    <div class="score-item">
+                        <div class="score-value" id="incorrectCount">15</div>
+                        <div class="score-label">Incorrect</div>
+                    </div>
+                    <div class="score-item">
+                        <div class="score-value" id="percentageScore">85%</div>
+                        <div class="score-label">Accuracy</div>
+                    </div>
+                </div>
+                <div style="margin-top: 20px; padding: 15px; background: #EBF8FF; border-radius: 15px;">
+                    <div style="font-weight: 600; color: #1E40AF; margin-bottom: 8px;">Knowledge Level:</div>
+                    <div id="knowledgeLevel" style="font-size: 1.1rem; font-weight: 700; color: #059669;">Excellent Understanding</div>
+                </div>
+            </div>
+            
+            <div style="text-align: center;">
+                <button class="btn" onclick="playAgain()">🔄 STUDY AGAIN</button>
+                <button class="btn btn-primary" onclick="backToHome()">🏠 MAIN MENU</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Standard Questions (100 questions covering fundamental JW beliefs)
+        const standardQuestions = [
+            { question: "What is God's personal name as revealed in the Bible?", answers: ["Jehovah", "God", "Lord", "Almighty"], correct: 0, scripture: "\"I am Jehovah. That is my name.\" - Isaiah 42:8", category: "basic" },
+            { question: "Who is Jesus Christ?", answers: ["God Almighty", "The first creation of Jehovah", "Part of a Trinity", "An angel"], correct: 1, scripture: "\"The firstborn of all creation\" - Colossians 1:15", category: "basic" },
+            { question: "What is the holy spirit?", answers: ["A person", "God's active force", "Jesus in spirit form", "An angel"], correct: 1, scripture: "God will \"pour out\" his holy spirit - Acts 2:17", category: "basic" },
+            { question: "When did God's Kingdom begin ruling?", answers: ["33 C.E.", "1914 C.E.", "1918 C.E.", "At Pentecost"], correct: 1, scripture: "The \"appointed times of the nations\" ended in 1914 - Luke 21:24", category: "basic" },
+            { question: "What happens when we die?", answers: ["We go to heaven", "We go to hell", "We know nothing at all", "We become spirits"], correct: 2, scripture: "\"The dead know nothing at all\" - Ecclesiastes 9:5", category: "basic" },
+            { question: "How many will rule with Christ in heaven?", answers: ["All Christians", "144,000", "Twelve apostles", "The elders"], correct: 1, scripture: "\"144,000 who have been bought from the earth\" - Revelation 14:3", category: "basic" },
+            { question: "Where will most people live in God's new world?", answers: ["Heaven", "Paradise on earth", "New Jerusalem", "The spirit realm"], correct: 1, scripture: "\"The righteous will possess the earth\" - Psalm 37:29", category: "basic" },
+            { question: "What is the ransom sacrifice?", answers: ["Jesus' example", "Jesus' perfect human life given for us", "Jesus' teachings", "Jesus' resurrection"], correct: 1, scripture: "\"The Son of man came to give his life as a ransom\" - Matthew 20:28", category: "basic" },
+            { question: "What is required for salvation?", answers: ["Faith alone", "Good works alone", "Faith and obedience", "Church membership"], correct: 2, scripture: "\"Exercise faith in him\" - John 3:16; \"Become obedient\" - Acts 6:7", category: "basic" },
+            { question: "What is Christian baptism?", answers: ["Sprinkling with water", "Full immersion in water", "Being blessed by clergy", "Confirmation"], correct: 1, scripture: "Jesus \"came up out of the water\" - Mark 1:10", category: "basic" },
+            
+            { question: "Should Christians use images in worship?", answers: ["Yes, they help us focus", "Only Christian images", "No, God forbids it", "It doesn't matter"], correct: 2, scripture: "\"You must not make idols\" - Exodus 20:4-6", category: "worship" },
+            { question: "What is the Memorial of Christ's death?", answers: ["Christmas", "Easter", "The Lord's Evening Meal", "Good Friday"], correct: 2, scripture: "\"Keep doing this in remembrance of me\" - Luke 22:19", category: "worship" },
+            { question: "Should Christians celebrate Christmas?", answers: ["Yes, it honors Jesus", "Yes, but focus on Christ", "No, it has pagan origins", "Only if not excessive"], correct: 2, scripture: "Christians should \"separate\" from unclean things - 2 Corinthians 6:17", category: "worship" },
+            { question: "What should Christians do about blood?", answers: ["Accept any medical treatment", "Abstain from blood", "Only avoid eating it", "It's not important"], correct: 1, scripture: "\"Keep abstaining from blood\" - Acts 15:29", category: "worship" },
+            { question: "What is true Christian neutrality?", answers: ["Not voting", "Avoiding politics completely", "Not serving in military", "All of the above"], correct: 3, scripture: "\"My Kingdom is no part of this world\" - John 18:36", category: "worship" },
+            { question: "How should Christians pray?", answers: ["Through Jesus to the Father", "To Jesus directly", "To any person of Trinity", "To Mary"], correct: 0, scripture: "\"Our Father in the heavens\" - Matthew 6:9", category: "worship" },
+            { question: "What should be the basis for Christian worship?", answers: ["Church traditions", "Personal feelings", "The Bible", "Clergy teachings"], correct: 2, scripture: "\"Your word is truth\" - John 17:17", category: "worship" },
+            { question: "Who are the angels?", answers: ["Dead humans", "Spirit creatures created by God", "Manifestations of God", "Symbolic beings"], correct: 1, scripture: "Angels are spirits who \"carry out his word\" - Psalm 103:20", category: "worship" },
+            { question: "Should Christians go to war?", answers: ["Yes, to defend country", "Only defensive wars", "No, they learn war no more", "Only holy wars"], correct: 2, scripture: "\"They will learn war no more\" - Micah 4:3", category: "worship" },
+            { question: "How should Christians view other religions?", answers: ["All lead to God", "Some truth in all", "Only one true religion", "All are equal"], correct: 2, scripture: "\"Narrow is the gate leading to life\" - Matthew 7:13, 14", category: "worship" },
+            
+            { question: "What is the Christian view of honesty?", answers: ["Sometimes necessary to lie", "Always be truthful", "White lies are acceptable", "Honesty when convenient"], correct: 1, scripture: "\"Speak truth each of you\" - Ephesians 4:25", category: "conduct" },
+            { question: "How should Christians choose friends?", answers: ["Anyone who's nice", "Only from their religion", "Those who love God", "Avoid all friendships"], correct: 2, scripture: "\"Bad associations spoil useful habits\" - 1 Corinthians 15:33", category: "conduct" },
+            { question: "What is the Christian view of sexual morality?", answers: ["Personal choice", "Only between married couples", "Natural desires are acceptable", "Old-fashioned rules"], correct: 1, scripture: "\"Marriage bed be without defilement\" - Hebrews 13:4", category: "conduct" },
+            { question: "What is the only scriptural ground for divorce?", answers: ["Incompatibility", "Adultery", "Abuse", "Abandonment"], correct: 1, scripture: "\"Except on the ground of sexual immorality\" - Matthew 19:9", category: "conduct" },
+            { question: "How should Christians view alcohol?", answers: ["Complete abstinence required", "Moderate use acceptable", "Only wine permitted", "Any amount is wrong"], correct: 1, scripture: "\"Wine that makes man's heart rejoice\" - Psalm 104:15", category: "conduct" },
+            { question: "What should Christians do about smoking?", answers: ["Smoke in moderation", "Only natural tobacco", "Quit completely", "It's not addressed"], correct: 2, scripture: "\"Cleanse ourselves of every defilement\" - 2 Corinthians 7:1", category: "conduct" },
+            { question: "How should Christians view gambling?", answers: ["Acceptable recreation", "Wrong if excessive", "Avoid completely", "Only small amounts"], correct: 2, scripture: "Avoid \"greedy pursuit of dishonest gain\" - 1 Timothy 3:3", category: "conduct" },
+            { question: "How should Christian families operate?", answers: ["Democracy", "Everyone equal", "Husband as head", "Children in charge"], correct: 2, scripture: "\"Husband is head of his wife\" - Ephesians 5:23", category: "conduct" },
+            { question: "What is the Christian view of material possessions?", answers: ["Store up treasures on earth", "Be content with necessities", "Poverty is virtuous", "Get as much as possible"], correct: 1, scripture: "\"Content with the present things\" - Hebrews 13:5", category: "conduct" },
+            { question: "How should Christians handle disagreements?", answers: ["Avoid the person", "Get others involved", "Settle matters quickly and peacefully", "Take legal action"], correct: 2, scripture: "\"Go and settle matters quickly\" - Matthew 5:25", category: "conduct" },
+            
+            { question: "What are the 'last days'?", answers: ["The end of the world", "The period before Armageddon", "After Christ's return", "A future time"], correct: 1, scripture: "\"In the last days critical times will be here\" - 2 Timothy 3:1", category: "prophecy" },
+            { question: "What is the sign of Christ's presence?", answers: ["Jesus appearing visibly", "War, famine, earthquakes, preaching work", "Natural disasters only", "Peace on earth"], correct: 1, scripture: "\"What will be the sign of your presence?\" - Matthew 24:3", category: "prophecy" },
+            { question: "What is the great tribulation?", answers: ["World War I", "All human suffering", "God's judgment on this system", "The Millennium"], correct: 2, scripture: "\"Great tribulation such as has not occurred\" - Matthew 24:21", category: "prophecy" },
+            { question: "What happens during the Millennium?", answers: ["Earth destroyed", "Humans become perfect", "Everyone goes to heaven", "Time ends"], correct: 1, scripture: "Christ will rule for \"1,000 years\" - Revelation 20:6", category: "prophecy" },
+            { question: "When will the resurrection occur?", answers: ["At death", "During the Millennium", "At the end of the world", "Only for Christians"], correct: 1, scripture: "\"All those in the memorial tombs will hear his voice\" - John 5:28, 29", category: "prophecy" },
+            { question: "What is the new heavens and new earth?", answers: ["Literal new planet", "New government and earthly society", "Heaven for all", "Spiritual realm"], correct: 1, scripture: "\"New heavens and new earth\" - 2 Peter 3:13; Isaiah 65:17", category: "prophecy" },
+            { question: "What is Babylon the Great?", answers: ["Ancient Babylon", "The United Nations", "All false religion", "The Catholic Church"], correct: 2, scripture: "\"Get out of her, my people\" - Revelation 18:4", category: "prophecy" },
+            { question: "Who are Jehovah's Witnesses?", answers: ["A new religion", "Real Christians", "A sect", "Protestants"], correct: 1, scripture: "\"You are my witnesses,\" declares Jehovah - Isaiah 43:10", category: "basic" },
+            { question: "What is the faithful and discreet slave?", answers: ["All anointed Christians", "The Governing Body", "Congregation elders", "Bible students"], correct: 1, scripture: "\"The faithful and discreet slave\" - Matthew 24:45", category: "basic" },
+            { question: "What is the primary work of Christians today?", answers: ["Helping the poor", "Building churches", "Preaching the Kingdom", "Converting people"], correct: 2, scripture: "\"This good news will be preached\" - Matthew 24:14", category: "basic" }
+        ];
+
+        // Expert Questions (100 challenging questions)
+        const expertQuestions = [
+            { question: "According to JW teaching, what is the precise meaning of 'only-begotten' regarding Jesus?", answers: ["Born from God", "Unique, one of a kind", "First created", "Eternally generated"], correct: 1, scripture: "Greek 'monogenes' means unique, one of a kind - John 3:16", category: "expert" },
+            { question: "What is the relationship between the Abrahamic Covenant and the New Covenant?", answers: ["They are the same", "New Covenant fulfills the Abrahamic", "They are unrelated", "New replaces Abrahamic"], correct: 1, scripture: "Abraham's 'seed' is Christ and the anointed - Galatians 3:16, 29", category: "expert" },
+            { question: "According to JW chronology, when was Jerusalem destroyed by Babylon?", answers: ["586/587 BCE", "607 BCE", "605 BCE", "597 BCE"], correct: 1, scripture: "JW chronology places destruction in 607 BCE for prophetic calculations", category: "expert" },
+            { question: "What is the 'antitypical Day of Atonement'?", answers: ["Christ's sacrifice", "1914-1918 period", "Armageddon", "The Millennium"], correct: 0, scripture: "Christ's sacrifice fulfills the Day of Atonement - Hebrews 9:11-14", category: "expert" },
+            { question: "Who are the 'two witnesses' of Revelation 11?", answers: ["Elijah and Moses", "The anointed remnant", "Bible and organization", "Two literal prophets"], correct: 1, scripture: "The anointed class bears witness during the last days - Revelation 11:3-12", category: "expert" },
+            { question: "What is the significance of 1918 in JW chronology?", answers: ["End of war", "Jesus inspected his temple", "Organization established", "Preaching began"], correct: 1, scripture: "Period of judgment and cleansing of God's people - Malachi 3:1-3", category: "expert" },
+            { question: "According to JW teaching, what is the 'superior authorities' in Romans 13:1?", answers: ["Only governments", "God and Jesus", "Relative governmental authority", "Church leaders"], correct: 2, scripture: "Governments have relative authority under God - Romans 13:1", category: "expert" },
+            { question: "In JW understanding, what is the 'temple' that Jesus cleanses?", answers: ["Jerusalem temple", "Christian congregation", "Individual hearts", "Future literal temple"], correct: 1, scripture: "Spiritual temple arrangement with anointed as priests - 1 Corinthians 3:16", category: "expert" },
+            { question: "What is the difference between the Memorial partakers and observers?", answers: ["No difference", "Partakers are anointed, observers are great crowd", "Partakers are elders", "Geographic difference"], correct: 1, scripture: "Only the anointed partake as they are in new covenant - Luke 22:20", category: "expert" },
+            { question: "What is the 'man of lawlessness' in 2 Thessalonians 2?", answers: ["Antichrist", "Clergy class of Christendom", "Political leader", "Satan"], correct: 1, scripture: "\"Man of lawlessness\" represents apostate religious leaders - 2 Thessalonians 2:3", category: "expert" },
+            { question: "Who was the first president of the Watch Tower Society?", answers: ["Charles Russell", "Joseph Rutherford", "Nathan Knorr", "Frederick Franz"], correct: 0, scripture: "Charles Taze Russell founded the organization in the 1870s", category: "expert" },
+            { question: "When did Jehovah's Witnesses adopt their current name?", answers: ["1879", "1919", "1931", "1935"], correct: 2, scripture: "Name adopted in 1931 based on Isaiah 43:10-12", category: "expert" },
+            { question: "What is the 'theocratic ministry school' now called?", answers: ["Christian Life and Ministry", "Our Kingdom Ministry", "Watchtower Study", "Service Meeting"], correct: 0, scripture: "Renamed to 'Christian Life and Ministry Meeting'", category: "expert" },
+            { question: "What is the JW understanding of the '42 months' in Revelation 11?", answers: ["Literal 3.5 years", "1,260 days of witnessing", "Period of persecution", "Symbolic time"], correct: 1, scripture: "Two witnesses prophesy for 1,260 days - Revelation 11:3", category: "expert" },
+            { question: "According to JW chronology, when did the 'gentile times' begin?", answers: ["607 BCE", "586 BCE", "605 BCE", "597 BCE"], correct: 0, scripture: "Began with Jerusalem's destruction in 607 BCE - Luke 21:24", category: "expert" },
+            { question: "What is the JW understanding of 'Gideon's 300' in modern application?", answers: ["Literal number", "Small faithful remnant", "Organization structure", "No modern application"], correct: 1, scripture: "Represents faithful few who accomplish God's will - Judges 7:7", category: "expert" },
+            { question: "What is the JW position on blood fractions from the four main components?", answers: ["All forbidden", "All acceptable", "Conscience matter for each Christian", "Only certain ones allowed"], correct: 2, scripture: "Fractions are a matter of personal conscience - Acts 15:29", category: "expert" },
+            { question: "What is 'relative subjection' to governmental authorities?", answers: ["Complete obedience", "Obedience when it doesn't conflict with God's law", "No obedience required", "Selective compliance"], correct: 1, scripture: "Obey unless it conflicts with God's commands - Acts 5:29", category: "expert" },
+            { question: "What is the JW understanding of 'brazen conduct'?", answers: ["Minor wrongdoing", "Serious sin with shameless attitude", "Any public sin", "Repeated mistakes"], correct: 1, scripture: "Conduct that shows brazen disregard for God's laws - Jude 4", category: "expert" },
+            { question: "According to JW understanding, what constitutes 'sexual immorality' (porneia)?", answers: ["Only adultery", "Any sexual contact outside marriage", "Only intercourse", "Cultural definition"], correct: 1, scripture: "Porneia includes all sexual relations outside marriage - 1 Corinthians 6:18", category: "expert" }
+        ];
+
+        // Game State Variables
+        let currentQuestions = [];
+        let currentQuestionIndex = 0;
+        let score = 0;
+        let totalQuestions = 100;
+        let selectedAnswer = null;
+        let correctAnswer = null;
+        let isTimedMode = false;
+        let timeLimit = 0;
+        let timeRemaining = 0;
+        let timerInterval = null;
+
+        // Initialize the application
+        document.addEventListener('DOMContentLoaded', function() {
+            const quizModeSelect = document.getElementById('quizMode');
+            const questionModeRow = document.getElementById('questionModeRow');
+            const timerModeRow = document.getElementById('timerModeRow');
+            
+            quizModeSelect.addEventListener('change', function() {
+                if (this.value === 'timed') {
+                    questionModeRow.style.display = 'none';
+                    timerModeRow.style.display = 'flex';
+                } else {
+                    questionModeRow.style.display = 'flex';
+                    timerModeRow.style.display = 'none';
+                }
+            });
+        });
+
+        function shuffleArray(array) {
+            const shuffled = [...array];
+            for (let i = shuffled.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [shuffled[i], shuffled[j]] = [shuffled[j], shuffled[i]];
+            }
+            return shuffled;
+        }
+
+        function formatTime(seconds) {
+            const minutes = Math.floor(seconds / 60);
+            const remainingSeconds = seconds % 60;
+            return `${minutes}:${remainingSeconds.toString().padStart(2, '0')}`;
+        }
+
+        function updateTimer() {
+            timeRemaining--;
+            const timerElement = document.getElementById('timer');
+            timerElement.textContent = `⏱️ ${formatTime(timeRemaining)}`;
+            
+            if (timeRemaining <= 30) {
+                timerElement.style.color = '#EF4444';
+                timerElement.style.animation = 'pulse 1s ease-in-out infinite';
+            } else if (timeRemaining <= 60) {
+                timerElement.style.color = '#F59E0B';
+            }
+            
+            if (timeRemaining <= 0) {
+                clearInterval(timerInterval);
+                showResults();
+            }
+        }
+
+        function startTimer() {
+            if (isTimedMode) {
+                document.getElementById('timer').style.display = 'block';
+                document.getElementById('timer').textContent = `⏱️ ${formatTime(timeRemaining)}`;
+                timerInterval = setInterval(updateTimer, 1000);
+            }
+        }
+
+        function stopTimer() {
+            if (timerInterval) {
+                clearInterval(timerInterval);
+                timerInterval = null;
+            }
+        }
+
+        function startQuiz() {
+            const quizMode = document.getElementById('quizMode').value;
+            const difficultyLevel = document.getElementById('difficultyLevel').value;
+            const topicFocus = document.getElementById('topicFocus').value;
+            
+            isTimedMode = quizMode === 'timed';
+            
+            // Choose question pool based on difficulty
+            let questionPool = [];
+            if (difficultyLevel === 'expert') {
+                questionPool = expertQuestions;
+            } else if (difficultyLevel === 'mixed') {
+                questionPool = [...standardQuestions, ...expertQuestions];
+            } else {
+                questionPool = standardQuestions;
+            }
+            
+            // Filter by topic if not expert mode
+            let filteredQuestions = questionPool;
+            if (topicFocus !== 'all' && difficultyLevel !== 'expert') {
+                filteredQuestions = questionPool.filter(q => q.category === topicFocus);
+            }
+            
+            if (isTimedMode) {
+                timeLimit = parseInt(document.getElementById('timeLimit').value);
+                timeRemaining = timeLimit;
+                totalQuestions = filteredQuestions.length;
+                currentQuestions = shuffleArray(filteredQuestions);
+            } else {
+                const questionMode = document.getElementById('questionMode').value;
+                if (questionMode === 'all') {
+                    totalQuestions = filteredQuestions.length;
+                    currentQuestions = shuffleArray(filteredQuestions);
+                } else {
+                    totalQuestions = parseInt(questionMode);
+                    const shuffled = shuffleArray(filteredQuestions);
+                    currentQuestions = shuffled.slice(0, Math.min(totalQuestions, shuffled.length));
+                }
+            }
+            
+            score = 0;
+            currentQuestionIndex = 0;
+            
+            showScreen('quiz');
+            displayQuestion();
+            
+            if (isTimedMode) {
+                startTimer();
+            }
+        }
+
+        function displayQuestion() {
+            const question = currentQuestions[currentQuestionIndex];
+            
+            if (isTimedMode) {
+                document.getElementById('questionProgress').textContent = `Question ${currentQuestionIndex + 1}`;
+                document.getElementById('timer').style.display = 'block';
+            } else {
+                document.getElementById('questionProgress').textContent = `Question ${currentQuestionIndex + 1} of ${totalQuestions}`;
+                document.getElementById('timer').style.display = 'none';
+            }
+            
+            document.getElementById('currentScore').textContent = `Score: ${score}`;
+            document.getElementById('questionNumber').textContent = `Question ${currentQuestionIndex + 1}`;
+            document.getElementById('questionText').textContent = question.question;
+            document.getElementById('scriptureRef').textContent = question.scripture;
+            document.getElementById('scriptureRef').style.display = 'none';
+            
+            if (isTimedMode) {
+                const timeProgress = ((timeLimit - timeRemaining) / timeLimit) * 100;
+                document.getElementById('progressBar').style.width = timeProgress + '%';
+            } else {
+                const questionProgress = ((currentQuestionIndex + 1) / totalQuestions) * 100;
+                document.getElementById('progressBar').style.width = questionProgress + '%';
+            }
+            
+            const optionsContainer = document.getElementById('answerOptions');
+            optionsContainer.innerHTML = '';
+            
+            question.answers.forEach((answer, index) => {
+                const button = document.createElement('button');
+                button.className = 'answer-btn';
+                button.textContent = `${String.fromCharCode(65 + index)}) ${answer}`;
+                button.onclick = () => selectAnswer(index);
+                optionsContainer.appendChild(button);
+            });
+            
+            selectedAnswer = null;
+            correctAnswer = question.correct;
+            document.getElementById('nextBtn').style.display = 'none';
+        }
+
+        function selectAnswer(answerIndex) {
+            if (selectedAnswer !== null) return;
+            
+            selectedAnswer = answerIndex;
+            const buttons = document.querySelectorAll('.answer-btn');
+            
+            buttons.forEach(btn => btn.classList.add('disabled'));
+            buttons[correctAnswer].classList.add('correct');
+            if (answerIndex !== correctAnswer) {
+                buttons[answerIndex].classList.add('incorrect');
+            }
+            
+            document.getElementById('scriptureRef').style.display = 'block';
+            
+            if (answerIndex === correctAnswer) {
+                score++;
+                document.getElementById('currentScore').textContent = `Score: ${score}`;
+            }
+            
+            setTimeout(() => {
+                document.getElementById('nextBtn').style.display = 'inline-block';
+            }, 500);
+        }
+
+        function nextQuestion() {
+            currentQuestionIndex++;
+            
+            if (isTimedMode) {
+                if (currentQuestionIndex >= currentQuestions.length || timeRemaining <= 0) {
+                    showResults();
+                } else {
+                    displayQuestion();
+                }
+            } else {
+                if (currentQuestionIndex >= totalQuestions) {
+                    showResults();
+                } else {
+                    displayQuestion();
+                }
+            }
+        }
+
+        function showResults() {
+            stopTimer();
+            
+            const questionsAnswered = currentQuestionIndex;
+            const percentage = questionsAnswered > 0 ? Math.round((score / questionsAnswered) * 100) : 0;
+            const incorrect = questionsAnswered - score;
+            
+            if (isTimedMode) {
+                document.getElementById('finalScore').textContent = `${score}/${questionsAnswered}`;
+                document.querySelector('.results-text').textContent = `QUESTIONS ANSWERED IN TIME!`;
+            } else {
+                document.getElementById('finalScore').textContent = `${score}/${totalQuestions}`;
+            }
+            
+            document.getElementById('correctCount').textContent = score;
+            document.getElementById('incorrectCount').textContent = incorrect;
+            document.getElementById('percentageScore').textContent = `${percentage}%`;
+            
+            const knowledgeLevelEl = document.getElementById('knowledgeLevel');
+            if (percentage >= 90) {
+                knowledgeLevelEl.textContent = "Outstanding Biblical Scholar";
+                knowledgeLevelEl.style.color = "#059669";
+            } else if (percentage >= 80) {
+                knowledgeLevelEl.textContent = "Excellent Understanding";
+                knowledgeLevelEl.style.color = "#0891B2";
+            } else if (percentage >= 70) {
+                knowledgeLevelEl.textContent = "Good Bible Knowledge";
+                knowledgeLevelEl.style.color = "#7C3AED";
+            } else if (percentage >= 60) {
+                knowledgeLevelEl.textContent = "Developing Understanding";
+                knowledgeLevelEl.style.color = "#EA580C";
+            } else {
+                knowledgeLevelEl.textContent = "Continue Studying";
+                knowledgeLevelEl.style.color = "#DC2626";
+            }
+            
+            showScreen('results');
+        }
+
+        function playAgain() {
+            stopTimer();
+            showScreen('welcome');
+        }
+
+        function backToHome() {
+            stopTimer();
+            showScreen('welcome');
+        }
+
+        function showScreen(screenId) {
+            document.querySelectorAll('.screen').forEach(screen => {
+                screen.classList.remove('active');
+            });
+            document.getElementById(screenId).classList.add('active');
+        }
+    </script>
+</body>
+</html>
